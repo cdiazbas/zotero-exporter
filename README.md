@@ -28,6 +28,7 @@ python3 zotero_exporter.py --zotero-base-path "~/Zotero" --destination-dir "outp
 ```
 
 ---
-*Based on valid work by **Jaime Ruiz Serra**:*
-- [Zotero Forum Discussion](https://forums.zotero.org/discussion/118230/wild-idea-notebooklm-like-search-in-zotero)
-- [Original GitHub Gist](https://gist.github.com/RuizSerra/6a657f6f0b2ce1e5d14a74a29fa68b8d)
+*Based on the original work by **Jaime Ruiz Serra** and **@bacille** (BacilleX):*
+- [Jaime's Zotero Forum Discussion](https://forums.zotero.org/discussion/118230/wild-idea-notebooklm-like-search-in-zotero)
+- [Jaime's Original Gist](https://gist.github.com/RuizSerra/6a657f6f0b2ce1e5d14a74a29fa68b8d)
+- [BacilleX's GitHub Repository](https://github.com/BacilleX/Zotero-Library-PDF-exporter)
