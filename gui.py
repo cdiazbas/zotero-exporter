@@ -20,9 +20,8 @@ from zotero_exporter import run_export, get_collections
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("blue")
 
-# Minimal valid 16x16 PNG icon (Blue square)
-ICON_DATA = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AEZFSkiXv8m6wAAAD1JREFUOMtjYBgFoyEwGgKjITAYAnmZ9v9vU/n/P8Xv/yfm/v+/Isf/T5X8/xdX/v8vdv7/L/T+/09hAABuGhcX80I76gAAAABJRU5ErkJggg=="
-
+# Embedded 64x64 rounded 'Z' icon (High Quality)
+ICON_DATA = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADNElEQVR4nO2bS08TURiG39ZeMLaYaAW8IUYjLakoiTuDoiRGN2pgoyTGKNHIP9BKJLDRunHT6AovO64bdnSDISHpjqQpqWloAqQRu2iRWzrpbVyQmljOtFM5Zw4znWfZr8x5v6enX9NTxiCKIqoZI+8AvNEF8A7AG1MlT7468F01A2NusMMg53kGOUNQTY0XU05E2beAmpsHyucvKUDtzRco1YekAK00X0CqH6IArTVfgNRX1X8M7hKg1Ve/QHF/+g7gHYA3ugDeAXhT9QIq+jIkl0+9bWhtPEz9un3D8wiurFO9ZtXvAF0A7wC8UY2AyOoWfvzcpH5dJkOwb3i+4r9xnrDj49M2WM27X5ONVAae0RDS2TyNeP+wL3aAw26Ft8dNbD4vihicCGN1TWCyNncBVrMR7x664bBbifXhmSUEFpPM1ucu4PV9J1wn7cTaXCSBb7PLTNfnKuBJRxM63XXEWiyZwtBkGKx/uOIm4EbLMfR2NBFrQiYHz0gIW0KWeQ4uAi4ct6G/ywmDxIG1dyqCaHxbkSyKCzhqs8DbcxE15gPE+nggBn8wrlgeRQVYTDsTv66WPPGDK+vw+aNKRlJWwKt7zWg5VUusJTbT6B9bQDan7JGkYgIeXzuDW631xFo2J6J/bAGJzbRScf6iiIDrLgee3TwrWff5o9S/58uFuYDzDTa86XJJTnx/MI7xQIx1DEmYCjhis+B9jxs1FvLEj8a34Z2KsIxQFmYCzCYj3j5wo/5wDbG+JWThGQlByORYRZAFMwEv7zbDfZo88UURGJoMI5ZMsVpeNkwEPGpvxO1L5IkPAF9nlzEXSbBYumKoC2h3OvC8U3riBxaT+DyzRHvZ/4aqgHP1hzDQ7YJRYuSvrgkYnAgjv4/+N5GqgDuXG3BQYuKns3l4RkPYSGVoLrlnmJwJkrCYjPjy4sqervHrt4DuDwFKiXbgfiLEG10A7wC8qXoBVIegbzoK37SyBxp7pep3gC6AdwDe6AJ4B+CNLqD4Abl3WqiV4v70HUB6UKu7gNSX5A7QmgSpfkq+BbQioVQfZWeA2iWUyy/rtrkCarqZgup9g1pG/xjkHYA3fwA7qezeinze/AAAAABJRU5ErkJggg=="
 
 class ZoteroExporterGUI(ctk.CTk):
     def __init__(self):
@@ -31,16 +30,23 @@ class ZoteroExporterGUI(ctk.CTk):
         self.title("Zotero Exporter")
         self.center_window(400, 460)
         
+        # Bring to forefront
+        self.lift()
+        self.attributes('-topmost', True)
+        self.after(500, lambda: self.attributes('-topmost', False))
+        self.focus_force()
+        
         # Data
         self.collections_map = {} 
 
-        # Set Window Icon
+        # Set Window Icon from Embedded Base64
         try:
-            self.icon_temp = os.path.join(os.path.dirname(__file__), "icon_temp.png")
-            with open(self.icon_temp, "wb") as f:
+            self.icon_path = os.path.join(os.path.dirname(__file__), "app_icon.png")
+            with open(self.icon_path, "wb") as f:
                 f.write(base64.b64decode(ICON_DATA))
-            img = PhotoImage(file=self.icon_temp)
-            self.wm_iconphoto(True, img)
+            
+            self.img = PhotoImage(file=self.icon_path)
+            self.wm_iconphoto(True, self.img)
         except Exception as e:
             print(f"Icon notice: {e}")
 
