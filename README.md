@@ -48,4 +48,3 @@ This project is built upon the excellent work of the Zotero community:
 - **@bacille (BacilleX)**: [Advanced Exporter Logic](https://github.com/BacilleX/Zotero-Library-PDF-exporter)
 
 ---
-*Developed with the assistance of Antigravity by Google DeepMind.*
