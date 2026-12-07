@@ -66,6 +66,40 @@ def make_icon(size=1024, supersample=4):
     return canvas.resize((size, size), Image.LANCZOS)
 
 
+def _rounded_rect(canvas, x0, y0, x1, y1, r, **kw):
+    """A rounded rectangle as one smoothed polygon (Tk has no native one)."""
+    pts = [x0 + r, y0, x1 - r, y0, x1, y0, x1, y0 + r, x1, y1 - r, x1, y1, x1 - r, y1,
+           x0 + r, y1, x0, y1, x0, y1 - r, x0, y0 + r, x0, y0]
+    return canvas.create_polygon(pts, smooth=True, splinesteps=24, **kw)
+
+
+def draw_icon_on_canvas(canvas, size):
+    """The same motif with Tk canvas items, for icons shown inside the window.
+
+    On macOS Tk 8.6 shows a bitmap image at one pixel per point, so a 36-pt image on a Retina screen
+    is enlarged 2x and looks soft. Canvas items are drawn by the system at the screen's own
+    resolution, so they stay sharp. The body is drawn edge to edge (no shadow margin) and flat.
+    """
+    def p(v):  # a position on the 1024 grid, with the body (100..924) filling the canvas
+        return (v - 100) * size / 824
+
+    def ln(v):  # a length (radius, line width) on the same grid
+        return v * size / 824
+
+    _rounded_rect(canvas, p(100), p(100), p(924), p(924), ln(185), fill="#2c56c4", outline="")
+    _rounded_rect(canvas, p(248), p(470), p(776), p(760), ln(40), fill="#cdd8f0", outline="")
+    _rounded_rect(canvas, p(248), p(440), p(470), p(520), ln(30), fill="#cdd8f0", outline="")
+    canvas.create_polygon(p(340), p(250), p(620), p(250), p(690), p(320), p(690), p(640), p(340), p(640),
+                          fill="#f3f6fc", outline="")
+    canvas.create_polygon(p(620), p(250), p(620), p(320), p(690), p(320), fill="#c4d0ea", outline="")
+    for i, w in enumerate((250, 210, 250, 170)):
+        y = 359 + 46 * i
+        canvas.create_line(p(399), p(y), p(381 + w), p(y), width=max(1.0, ln(18)), fill="#bac7e4",
+                           capstyle="round")
+    _rounded_rect(canvas, p(232), p(560), p(792), p(784), ln(44), fill="#ffffff", outline="")
+    canvas.create_rectangle(p(488), p(598), p(536), p(690), fill="#2852c4", outline="")
+    canvas.create_polygon(p(436), p(664), p(588), p(664), p(512), p(746), fill="#2852c4", outline="")
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "icon.png"
     make_icon(int(sys.argv[2]) if len(sys.argv) > 2 else 1024).save(out)

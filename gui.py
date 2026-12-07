@@ -14,9 +14,10 @@ import os
 import queue
 import threading
 import datetime
+import tkinter as tk
 from tkinter import filedialog, messagebox
 from zotero_exporter import run_export, get_collections, DEFAULT_ZOTERO_PATH
-from icon import make_icon
+from icon import make_icon, draw_icon_on_canvas
 
 # Set appearance and theme
 ctk.set_appearance_mode("System")
@@ -43,11 +44,9 @@ class ZoteroExporterGUI(ctk.CTk):
         self.collections_map = {}
         self.messages = queue.Queue()  # log lines from the export thread; Tk is only touched from this thread
 
-        # Window and header icon, drawn on the fly (icon.py)
-        icon = None
+        # Window icon, drawn on the fly (icon.py)
         try:
-            icon = make_icon(256)
-            self.window_icon = ImageTk.PhotoImage(icon)
+            self.window_icon = ImageTk.PhotoImage(make_icon(256))
             self.wm_iconphoto(True, self.window_icon)
         except Exception as e:
             print(f"Icon notice: {e}")
@@ -60,10 +59,11 @@ class ZoteroExporterGUI(ctk.CTk):
         self.header_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.header_frame.grid(row=0, column=0, padx=20, pady=(20, 10), sticky="ew")
 
-        if icon is not None:
-            self.logo_label = ctk.CTkLabel(self.header_frame, text="",
-                                           image=ctk.CTkImage(light_image=icon, dark_image=icon, size=(36, 36)))
-            self.logo_label.pack(side="left", padx=(0, 10))
+        # Drawn with canvas items, not as an image: Tk shows images at one pixel per point, soft on Retina.
+        self.logo = tk.Canvas(self.header_frame, width=36, height=36, highlightthickness=0, bd=0,
+                              bg=self._apply_appearance_mode(self.cget("fg_color")))
+        draw_icon_on_canvas(self.logo, 36)
+        self.logo.pack(side="left", padx=(0, 10))
 
         self.header_label = ctk.CTkLabel(self.header_frame, text="Zotero Exporter", font=("Inter", 18, "bold"))
         self.header_label.pack(side="left")
@@ -128,6 +128,12 @@ class ZoteroExporterGUI(ctk.CTk):
         # Initial Load
         self.after(100, self.drain_messages)
         self.load_collections()
+
+    def _set_appearance_mode(self, mode_string):
+        """Keep the logo's background matched when the system switches light/dark."""
+        super()._set_appearance_mode(mode_string)
+        if hasattr(self, "logo"):
+            self.logo.configure(bg=self._apply_appearance_mode(self.cget("fg_color")))
 
     def center_window(self, width, height):
         screen_width = self.winfo_screenwidth()
