@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Zotero Exporter macOS App Builer
+# Zotero Exporter macOS App Builder
 # This script bundles the Python tool into a standalone .app
 
 echo "🚀 Starting build process..."
@@ -20,21 +20,15 @@ fi
 echo "🧹 Cleaning old build files..."
 rm -rf build dist
 
-# 3. Handle Icon (Native macOS .icns)
+# 3. Handle Icon (Native macOS .icns, every size up to 1024 px, from assets/icon.png)
 echo "🎨 Preparing app icon..."
-# Create a temporary python script to extract the logo
-python3 -c "import base64; from gui import ICON_DATA; open('app_icon_raw.png', 'wb').write(base64.b64decode(ICON_DATA))"
-
-# Standard macOS ritual to create a .icns folder
 mkdir -p ZoteroExporter.iconset
-sips -z 16 16   app_icon_raw.png --out ZoteroExporter.iconset/icon_16x16.png &> /dev/null
-sips -z 32 32   app_icon_raw.png --out ZoteroExporter.iconset/icon_16x16@2x.png &> /dev/null
-sips -z 32 32   app_icon_raw.png --out ZoteroExporter.iconset/icon_32x32.png &> /dev/null
-sips -z 64 64   app_icon_raw.png --out ZoteroExporter.iconset/icon_32x32@2x.png &> /dev/null
-sips -z 128 128 app_icon_raw.png --out ZoteroExporter.iconset/icon_128x128.png &> /dev/null
-sips -z 256 256 app_icon_raw.png --out ZoteroExporter.iconset/icon_128x128@2x.png &> /dev/null
+for size in 16 32 128 256 512; do
+    sips -z $size $size assets/icon.png --out ZoteroExporter.iconset/icon_${size}x${size}.png &> /dev/null
+    sips -z $((size * 2)) $((size * 2)) assets/icon.png --out ZoteroExporter.iconset/icon_${size}x${size}@2x.png &> /dev/null
+done
 iconutil -c icns ZoteroExporter.iconset
-rm -rf ZoteroExporter.iconset app_icon_raw.png
+rm -rf ZoteroExporter.iconset
 
 # 4. Create the App
 echo "🏗️  Building .app bundle..."
@@ -44,6 +38,7 @@ pyinstaller --noconfirm --onedir --windowed \
     --icon "ZoteroExporter.icns" \
     --collect-all customtkinter \
     --add-data "zotero_exporter.py:." \
+    --add-data "assets/icon.png:assets" \
     --clean \
     gui.py
 
