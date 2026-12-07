@@ -6,9 +6,12 @@ A lightweight tool that exports your Zotero library or specific collections to a
 
 ### ✨ Features
 - **Modern GUI**: Ultra-compact, fast-loading, minimalist interface.
-- **Smart Filtering**: Choose specific collections; empty "ghost" folders are hidden.
-- **Self-Contained**: App branding and icon are embedded directly in the script.
+- **Smart Filtering**: Choose specific collections, shown by their full path; empty "ghost" folders are hidden.
 - **Hierarchy Preservation**: Rebuilds your Zotero collection structure on your disk.
+- **Exact files**: each PDF is taken from its own attachment folder, so two PDFs with the same name (a preprint and the published version) are both exported; the second gets its attachment key in the name.
+- **Incremental**: a PDF already exported and unchanged is not copied again.
+- **Safe with Zotero open**: reads a snapshot of the database; items in the Trash are skipped.
+- **Preview**: see what would be copied, without copying anything.
 
 ---
 
@@ -36,7 +39,15 @@ python3 gui.py
 
 **3. CLI Mode (Backend only):**
 ```bash
-python3 zotero_exporter.py --zotero-base-path "~/Zotero" --destination-dir "output"
+python3 zotero_exporter.py --destination-dir "output"                      # whole library, from ~/Zotero
+python3 zotero_exporter.py --list-collections                              # IDs and paths
+python3 zotero_exporter.py --destination-dir "output" --collection "Parent/Child" --dry-run
+```
+`--zotero-base-path` points to another Zotero data directory. The exit code is 1 when a PDF is missing on disk.
+
+**4. Tests:**
+```bash
+python3 -m unittest discover -s tests
 ```
 
 ---
