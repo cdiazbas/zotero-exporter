@@ -1,6 +1,6 @@
 try:
     import customtkinter as ctk
-    from PIL import Image, ImageTk
+    from PIL import ImageTk
 except ImportError:
     print("\n" + "!"*60)
     print("CRITICAL: 'customtkinter' or 'Pillow' is not installed.")
@@ -12,11 +12,11 @@ except ImportError:
 
 import os
 import queue
-import sys
 import threading
 import datetime
 from tkinter import filedialog, messagebox
 from zotero_exporter import run_export, get_collections, DEFAULT_ZOTERO_PATH
+from icon import make_icon
 
 # Set appearance and theme
 ctk.set_appearance_mode("System")
@@ -24,12 +24,6 @@ ctk.set_default_color_theme("blue")
 
 ALL_COLLECTIONS = "All Collections (Entire Library)"
 ACCENT, ACCENT_HOVER = "#2f5fd0", "#284fb0"
-
-
-def resource_path(*parts):
-    """A bundled file, both from source and inside the PyInstaller app."""
-    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, *parts)
 
 
 class ZoteroExporterGUI(ctk.CTk):
@@ -49,11 +43,11 @@ class ZoteroExporterGUI(ctk.CTk):
         self.collections_map = {}
         self.messages = queue.Queue()  # log lines from the export thread; Tk is only touched from this thread
 
-        # Window and header icon
+        # Window and header icon, drawn on the fly (icon.py)
         icon = None
         try:
-            icon = Image.open(resource_path("assets", "icon.png"))
-            self.window_icon = ImageTk.PhotoImage(icon.resize((256, 256), Image.LANCZOS))
+            icon = make_icon(256)
+            self.window_icon = ImageTk.PhotoImage(icon)
             self.wm_iconphoto(True, self.window_icon)
         except Exception as e:
             print(f"Icon notice: {e}")
